@@ -15,3 +15,23 @@
 
 InnoDB主要有两种类型的行锁，共享锁(shared lock)和排他锁(exclusive lock)
 共享锁用于一个事务使用一个锁进行读取，可以多个事务同时持有一个共享锁。排他锁用于一个事务使用一个锁进行更新或者删除，同一时间只能有一个事务持有排他锁。
+
+### 意向锁
+意向锁是一个表锁，是为了支持多粒度的行锁与表锁共存而产生的。主要用于判断当前表或者表中的行是否有锁或者是否正在进行加锁，以避免进行全表的查询。
+有两种：`intention shared lock（is）`(意向共享锁)和`intention exclusive lock(ix)`(意向排他锁)
+想要在行上获取共享锁，要先获得意向共享锁;想要在行上获取排他锁，要先获得意向排他锁。
+           X	            IX	            S	            IS
+X	Conflict	Conflict	Conflict	Conflict
+IX	Conflict	Compatible	Conflict	Compatible
+S	Conflict	Conflict	Compatible	Compatible
+IS	Conflict	Compatible	Compatible	Compatible
+
+### Record Locks
+记录锁总是会锁索引记录，如果这条记录没有索引,会对默认生成的聚簇索引即row id 添加`Record Lock`
+### Gap Locks
+使用在RR的事务隔离级别
+间隙锁会对所有索引区间（左开右开）的记录上锁。当查询条件为使用唯一索引查询唯一行的时候，由于只会至多有一条记录返回所以**不会**被加间隙锁。而如果没有命中索引或者是没有命中唯一索引，则会被上间隙锁
+Gap Lock是非互斥的也就是说，你可以在相同的gap上多次添加Gap Lock
+shared gap lock和exclusive gap lock 没有任何区别，产生相通的效果，也不会互相产生竞争。  
+在RC事务隔离级别下，Gap Lock不再
+
