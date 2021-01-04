@@ -1,0 +1,6 @@
+
+
+replica会向master发送pysnc命令请求同步，其中包含 replication id 和offset,这是非阻塞的。master会开启bgsave
+master会对比replication id 和offset，如果没问题，会发送未发送过的offset数据给replication
+如果不对，会开始进行full resync,开启一个子进程，产生一个rdb文件，在这期间所有新的指令都会保存在内存缓冲中。当rdb文件完成，会发送文件给replica,在将此期间的缓冲数据发送，再将这个文件加载进内存
+
