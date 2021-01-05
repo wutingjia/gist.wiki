@@ -36,7 +36,13 @@ fork一个子进程，开始在一个新的临时文件中写入aof,同时这时
 
 ## 高可用  
 哨兵只需要设置master的ip即可，并且需要设置一个quorum数，当达到这个数的sentinel认为master已经fail时即可进行failover.
-quorum只用于发现fail,真正执行这个failover操作的是由 majority sentinel投票赞成的quorum中的一个sentinal去执行的,这里的quorum和quorum是可以不一样的。  
+quorum只用于发现fail,真正执行这个failover操作的是由 majority sentinel投票赞成的quorum中的一个sentinal去执行的,这里的quorum和majority是可以不一样的。  
+
+sentinel的服务发现是通过 订阅同一个master的channel来实现，通过流言协议来确定 master节点是SDOWN还是ODOWN,当认为SDOWN的个数达到设置的quorum时，可以进行failover,
+这时通过raft协议，保证max(quorum, majority)个节点选举出了一个leader被授权执行failover。
+从replica选出没有disconnected 然后判断slave-priorty replication offset run id 来选出
+
+
 
 
 
