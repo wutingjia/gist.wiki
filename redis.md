@@ -34,6 +34,10 @@ aof由于是附加策略，即使忽然事故，也只会导致某几条附加�
 rewrite过程
 fork一个子进程，开始在一个新的临时文件中写入aof,同时这时候新的变化，会同时写入内存缓冲和旧的aof文件中，当子进程写完会把缓冲中的数据再追加到aof文件中。原子性更换之后添加数据的aof文件
 
+## 高可用  
+哨兵只需要设置master的ip即可，并且需要设置一个quorum数，当达到这个数的sentinel认为master已经fail时即可进行failover.
+quorum只用于发现fail,真正执行这个failover操作的是由 majority sentinel投票赞成的quorum中的一个sentinal去执行的,这里的quorum和quorum是可以不一样的。  
+
 
 
 
